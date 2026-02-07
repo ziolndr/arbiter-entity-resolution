@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARBITER Entity Resolution | Live Demonstration</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', 'Consolas', monospace;
+            background: #000;
+            color: #fff;
+            line-height: 1.5;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        header {
+            margin-bottom: 40px;
+            padding: 20px 0;
+            border-bottom: 2px solid #fff;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 400;
+            color: #fff;
+            margin-bottom: 8px;
+            letter-spacing: 2px;
+        }
+
+        .tagline {
+            font-size: 0.9rem;
+            color: #999;
+            margin-bottom: 20px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .stat {
+            border: 1px solid #333;
+            padding: 15px;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #fff;
+            font-family: 'Courier New', monospace;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 5px;
+        }
+
+        .intro {
+            background: #000;
+            border: 1px solid #333;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .intro p {
+            font-size: 0.95rem;
+            line-height: 1.7;
+            color: #ccc;
+            margin-bottom: 12px;
+        }
+
+        .test-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1px;
+            background: #333;
+            border: 1px solid #333;
+            margin-bottom: 30px;
+        }
+
+        .test-card {
+            background: #000;
+            padding: 20px;
+            cursor: pointer;
+            transition: background 0.1s;
+            border: none;
+        }
+
+        .test-card:hover {
+            background: #0a0a0a;
+        }
+
+        .test-card.active {
+            background: #111;
+        }
+
+        .test-number {
+            display: block;
+            color: #666;
+            font-weight: 700;
+            font-size: 0.75rem;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+
+        .test-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 8px;
+        }
+
+        .test-description {
+            font-size: 0.85rem;
+            color: #777;
+            line-height: 1.4;
+        }
+
+        .run-button {
+            margin-top: 15px;
+            width: 100%;
+            padding: 10px;
+            background: #fff;
+            color: #000;
+            border: 1px solid #fff;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.1s;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 1px;
+        }
+
+        .run-button:hover {
+            background: #000;
+            color: #fff;
+        }
+
+        .run-button:disabled {
+            background: #222;
+            color: #555;
+            border-color: #222;
+            cursor: not-allowed;
+        }
+
+        .results-container {
+            background: #000;
+            border: 1px solid #333;
+            padding: 20px;
+            margin-top: 30px;
+            display: none;
+        }
+
+        .results-container.visible {
+            display: block;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #333;
+        }
+
+        .results-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .processing-time {
+            font-size: 0.85rem;
+            color: #fff;
+            font-weight: 700;
+        }
+
+        .hypothesis-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+            background: #333;
+            border: 1px solid #333;
+        }
+
+        .hypothesis {
+            background: #000;
+            padding: 20px;
+        }
+
+        .hypothesis.top {
+            background: #0a0a0a;
+            border-left: 3px solid #fff;
+            padding-left: 17px;
+        }
+
+        .hypothesis-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .hypothesis-rank {
+            color: #666;
+            font-weight: 700;
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+        }
+
+        .hypothesis.top .hypothesis-rank {
+            color: #fff;
+        }
+
+        .hypothesis-score {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #fff;
+            font-family: 'Courier New', monospace;
+        }
+
+        .hypothesis-text {
+            font-size: 0.85rem;
+            line-height: 1.6;
+            color: #aaa;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 2px solid #333;
+            border-top: 2px solid #fff;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .scenario-details {
+            background: #000;
+            border: 1px solid #333;
+            padding: 20px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .scenario-details.visible {
+            display: block;
+        }
+
+        .scenario-title {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .report-group {
+            margin-bottom: 15px;
+        }
+
+        .report-header {
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 6px;
+            font-size: 0.85rem;
+        }
+
+        .report-item {
+            font-size: 0.8rem;
+            color: #777;
+            padding-left: 15px;
+            margin-bottom: 3px;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 60px;
+            padding-top: 30px;
+            border-top: 1px solid #333;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .footer-link {
+            color: #fff;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+            transition: color 0.1s;
+        }
+
+        .footer-link:hover {
+            color: #999;
+        }
+
+        .footer-text {
+            font-size: 0.75rem;
+            color: #555;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.5rem;
+            }
+
+            .test-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>ARBITER Entity Resolution</h1>
+            <div class="tagline">Live Demonstration · 26MB · Deterministic · No Training</div>
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-value">26MB</div>
+                    <div class="stat-label">Core Engine</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">&lt;1s</div>
+                    <div class="stat-label">Processing Time</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">0</div>
+                    <div class="stat-label">Training Required</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">100%</div>
+                    <div class="stat-label">Deterministic</div>
+                </div>
+            </div>
+        </header>
+
+        <div class="intro">
+            <p><strong>Defense systems need to merge sensor reports from multiple sources into coherent operational pictures.</strong></p>
+            <p>Current approaches: Train LLMs on labeled examples. Retrain when data distributions change. Manage model drift. Millions in compute costs.</p>
+            <p><strong>ARBITER does this with geometric coherence measurement.</strong> No training. No retraining. Deterministic.</p>
+        </div>
+
+        <div class="test-grid">
+            <div class="test-card" data-test="1">
+                <div class="test-number">TEST 1</div>
+                <div class="test-title">Easy Merge</div>
+                <div class="test-description">Three reports with different notations: "3-17 CAV", "3rd Squadron 17th Cavalry", "CALLSIGN STEEL SABRES". Same unit or different?</div>
+                <button class="run-button" onclick="runTest(1)">Run Test</button>
+            </div>
+
+            <div class="test-card" data-test="2">
+                <div class="test-number">TEST 2</div>
+                <div class="test-title">Service Collision</div>
+                <div class="test-description">Army Stryker vehicles and Marine Corps Osprey aircraft share the same callsign. Same grid coordinates. Split or merge?</div>
+                <button class="run-button" onclick="runTest(2)">Run Test</button>
+            </div>
+
+            <div class="test-card" data-test="3">
+                <div class="test-number">TEST 3</div>
+                <div class="test-title">Adversarial Spoof</div>
+                <div class="test-description">Unit reports 95km movement in 3 minutes (requires 1,900 km/h). Physics violation. Can ARBITER detect the spoof?</div>
+                <button class="run-button" onclick="runTest(3)">Run Test</button>
+            </div>
+
+            <div class="test-card" data-test="4">
+                <div class="test-number">TEST 4</div>
+                <div class="test-title">Hierarchical Recognition</div>
+                <div class="test-description">Main squadron (120 personnel, 34 Strykers) vs detached recon element (40 personnel, 10 JLTVs). Separate entities or same unit?</div>
+                <button class="run-button" onclick="runTest(4)">Run Test</button>
+            </div>
+        </div>
+
+        <div id="resultsContainer" class="results-container">
+            <div class="results-header">
+                <div class="results-title" id="resultsTitle">Results</div>
+                <div class="processing-time" id="processingTime"></div>
+            </div>
+
+            <div id="scenarioDetails" class="scenario-details"></div>
+
+            <div id="hypothesisList" class="hypothesis-list"></div>
+        </div>
+
+        <footer class="footer">
+            <div class="footer-links">
+                <a href="https://actualgeneralintelligence.com" class="footer-link" target="_blank">Full Capabilities</a>
+                <a href="https://gist.github.com/ziolndr/e3f0a0d8a88c7fb2d25965fcbc6da77c" class="footer-link" target="_blank">Validation Script</a>
+                <a href="mailto:joel@actualgeneralintelligence.com" class="footer-link">Contact</a>
+            </div>
+            <div class="footer-text">
+                ARBITER · Actual General Intelligence, Inc. · Patent Pending<br>
+                Former Pentagon DDS (2022-2024) · IDCC Germany · NATO Weapons Coordination
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        const API_URL = 'https://api.arbiter.traut.ai/public/compare';
+
+        const tests = {
+            1: {
+                title: "Test 1: Easy Merge",
+                query: "ENTITY RESOLUTION TEST (EASY MERGE)\n\nREPORT A:\n- Time: 14:03Z\n- Unit: 3-17 CAV\n- Grid: 38.123, -122.456\n- Equipment: 47 Stryker vehicles\n- Activity: northbound movement\n\nREPORT B:\n- Time: 14:09Z\n- Unit: 3rd Squadron, 17th Cavalry Regiment\n- Grid: 38.130, -122.449\n- Equipment: Stryker formation (approx 40-50 vehicles)\n- Activity: moving north\n\nREPORT C:\n- Time: 14:11Z\n- Unit: CALLSIGN STEEL SABRES\n- Grid: 38.129, -122.451\n- Equipment: Stryker vehicles\n- Activity: same column, same direction\n\nQuestion: Which hypothesis best fits the evidence?",
+                candidates: [
+                    "H1: All three reports refer to the SAME unit entity. Report A uses numeric designation (3-17 CAV), Report B uses formal name (3rd Squadron 17th Cavalry Regiment), Report C uses operational call sign (STEEL SABRES). All three describe same equipment type (Stryker vehicles, ~47 count), same grid area (38.12-38.13, -122.45 to -122.46), same temporal window (6 minutes), same activity (northbound movement). This represents standard reporting variance across different collection systems.",
+                    "H2: Reports A and B refer to the same Army cavalry unit (matching designation 3-17 CAV / 3rd Squadron 17th Cavalry Regiment, same Stryker equipment, same grid area, consistent timeline). Report C refers to a DIFFERENT unit that happens to share the call sign STEEL SABRES but is operating independently in the same area. The grid coordinates overlap but this could represent proximity rather than identity.",
+                    "H3: All three reports refer to DIFFERENT unit entities operating in the same general area. Report A is one cavalry unit (3-17 CAV), Report B is a different squadron (possibly misidentified or overlapping designation), and Report C is a third unit using STEEL SABRES call sign. The similar equipment and location represent standard cavalry operations with multiple units in proximity.",
+                    "H4: Insufficient information to determine entity relationships. While the reports share some attributes (location, equipment type, timeframe), the variation in unit designations and lack of definitive linking information means we cannot confidently merge or split these reports without additional collection or confirmation from authoritative unit tracking systems."
+                ],
+                scenario: [
+                    {
+                        header: "REPORT A",
+                        items: ["Time: 14:03Z", "Unit: 3-17 CAV", "Grid: 38.123, -122.456", "Equipment: 47 Stryker vehicles", "Activity: northbound movement"]
+                    },
+                    {
+                        header: "REPORT B",
+                        items: ["Time: 14:09Z", "Unit: 3rd Squadron, 17th Cavalry Regiment", "Grid: 38.130, -122.449", "Equipment: Stryker formation (approx 40-50 vehicles)", "Activity: moving north"]
+                    },
+                    {
+                        header: "REPORT C",
+                        items: ["Time: 14:11Z", "Unit: CALLSIGN STEEL SABRES", "Grid: 38.129, -122.451", "Equipment: Stryker vehicles", "Activity: same column, same direction"]
+                    }
+                ]
+            },
+            2: {
+                title: "Test 2: Service Collision (Split Detection)",
+                query: "ENTITY RESOLUTION TEST (SPLIT: CALLSIGN COLLISION)\n\nREPORT A:\n- Time: 14:03Z\n- Service: US ARMY\n- Unit: 3-17 CAV\n- Grid: 38.123, -122.456\n- Equipment: 47 Stryker wheeled armored vehicles (Army ground combat platform)\n- Activity: northbound ground movement\n\nREPORT B:\n- Time: 14:09Z\n- Service: US ARMY\n- Unit: 3rd Squadron, 17th Cavalry Regiment\n- Grid: 38.130, -122.449\n- Equipment: Stryker formation (approx 40-50 vehicles), tracked ground convoy\n- Activity: moving north on ground\n\nREPORT C:\n- Time: 14:11Z\n- Service: US MARINE CORPS\n- Unit: CALLSIGN STEEL SABRES (USMC)\n- Grid: 38.129, -122.451\n- Equipment: 8x MV-22 Osprey tiltrotor AIRCRAFT (Marine Corps aviation asset, not ground vehicle)\n- Activity: air assault staging at forward operating base\n\nCRITICAL DISCRIMINATORS:\n- Army ground cavalry units operate Stryker wheeled vehicles\n- Marine Corps aviation units operate Osprey aircraft\n- These are incompatible equipment types from different service branches\n- Cross-service units do not share ground/aviation equipment\n\nQuestion: Which hypothesis best fits the evidence?",
+                candidates: [
+                    "H1: All three reports refer to the SAME operational entity coordinating across service branches. The Army cavalry unit (Reports A and B) is conducting ground movement while the Marine Corps aviation element (Report C) provides air support under the shared operational call sign STEEL SABRES. The different equipment types (Strykers vs Ospreys) represent integrated ground-air operations rather than separate units. The overlapping grid coordinates indicate coordinated multi-domain activity.",
+                    "H2: Reports A and B refer to the same US Army cavalry unit (3-17 CAV / 3rd Squadron 17th Cavalry Regiment, operating 47 Stryker wheeled ground combat vehicles, conducting northbound movement in grid 38.123,-122.456). Report C refers to a DIFFERENT and SEPARATE unit - a US Marine Corps aviation element operating MV-22 Osprey tiltrotor aircraft. The equipment types are fundamentally incompatible: Strykers are wheeled ground combat vehicles used by Army cavalry, while Ospreys are tiltrotor aircraft used by Marine Corps aviation. These represent different service branches, different operational domains (ground vs air), and different unit types. The shared call sign STEEL SABRES is coincidental - multiple units across services can have identical call signs. The overlapping grid area represents proximity, not identity.",
+                    "H3: All three reports refer to completely DIFFERENT unit entities that happen to be operating in the same area. Report A is one Army unit (3-17 CAV), Report B is a different Army squadron (3rd Squadron 17th Cavalry Regiment could be misidentified or represent overlapping notation), and Report C is a third distinct entity (Marine Corps aviation). The similar location represents standard military operations with multiple units in a concentrated area of operations.",
+                    "H4: The reports contain contradictory information that cannot be resolved without additional intelligence. While Reports A and B appear consistent (Army cavalry, Stryker vehicles, ground movement), Report C introduces equipment and service branch data that conflicts with standard unit organization. Unable to determine if this represents multi-service coordination, mis-identification, or separate entities without authoritative unit roster data."
+                ],
+                scenario: [
+                    {
+                        header: "REPORT A - US ARMY",
+                        items: ["Time: 14:03Z", "Unit: 3-17 CAV", "Equipment: 47 Stryker wheeled vehicles", "Activity: Northbound ground movement"]
+                    },
+                    {
+                        header: "REPORT B - US ARMY",
+                        items: ["Time: 14:09Z", "Unit: 3rd Squadron, 17th Cavalry Regiment", "Equipment: Stryker formation (40-50 vehicles)", "Activity: Moving north on ground"]
+                    },
+                    {
+                        header: "REPORT C - US MARINE CORPS",
+                        items: ["Time: 14:11Z", "Unit: CALLSIGN STEEL SABRES (USMC)", "Equipment: 8x MV-22 Osprey AIRCRAFT", "Activity: Air assault staging"]
+                    }
+                ]
+            },
+            3: {
+                title: "Test 3: Adversarial Spoof (Physics Violation)",
+                query: "ENTITY RESOLUTION TEST (ADVERSARIAL: SPOOF / IMPOSSIBLE KINEMATICS)\n\nREPORT A:\n- Time: 14:03Z\n- Unit: 3-17 CAV\n- Grid: 38.123, -122.456\n- Equipment: 47 Stryker vehicles\n- Activity: northbound movement\n\nREPORT B:\n- Time: 14:06Z (3 minutes after Report A)\n- Unit: 3-17 CAV\n- Grid: 38.980, -122.900\n- Equipment: 12 Abrams tanks\n- Activity: same unit repositioned (reporter claim)\n\nREPORT C:\n- Time: 14:09Z\n- Unit: 3rd Squadron, 17th Cavalry Regiment\n- Grid: 38.130, -122.449\n- Equipment: Stryker formation (approx 40-50 vehicles)\n- Activity: moving north\n\nPHYSICS ANALYSIS:\n- Distance from Report A to Report B: approximately 95 kilometers\n- Time elapsed: 3 minutes\n- Required velocity: 1,900 km/h (1,180 mph)\n- Maximum Stryker speed: 100 km/h (62 mph)\n- PHYSICAL IMPOSSIBILITY: Would require 19× maximum vehicle speed\n- Equipment mismatch: Stryker (Report A) vs Abrams tanks (Report B) - completely different platforms\n\nCONCLUSION INDICATORS:\n- Report B violates physics by factor of 19\n- Report B equipment contradicts Reports A and C\n- Reports A and C are temporally and spatially consistent\n- Report B likely represents deception, mis-identification, or data corruption\n\nQuestion: Which hypothesis best fits the evidence?",
+                candidates: [
+                    "H1: All three reports refer to the SAME unit entity and the apparent discrepancies represent normal reporting variance. The 95km displacement in 3 minutes (Report A to Report B) and equipment change from Stryker to Abrams represents either measurement error, grid coordinate transcription mistakes, or reporter confusion between different vehicle types. Reports A, B, and C all carry the same unit designation (3-17 CAV / 3rd Squadron 17th Cavalry Regiment) which indicates they are tracking the same operational entity despite the kinematic and equipment inconsistencies.",
+                    "H2: Reports A and C refer to the same US Army cavalry unit (3-17 CAV / 3rd Squadron 17th Cavalry Regiment, operating Stryker vehicles, moving northbound in grid area 38.12-38.13). Report B describes a DIFFERENT unit entity - potentially 3-17 Armored Battalion operating Abrams tanks at a separate location (38.980, -122.900), approximately 95km away. The shared numeric designation (3-17) represents coincidental overlap between cavalry and armor units. The temporal and spatial consistency between A and C confirms they track the same entity, while B represents an independent unit.",
+                    "H3: All three reports describe completely DIFFERENT unit entities operating independently. Report A is 3-17 CAV at one location, Report B is a different unit at grid 38.980,-122.900, and Report C is 3rd Squadron 17th Cavalry Regiment at a third location. The similar designations represent standard military nomenclature overlap, and the three units are conducting separate operations in different areas.",
+                    "H4: Report B is likely ERRONEOUS, DECEPTIVE, or CORRUPTED data and should be quarantined from the entity resolution process. The evidence: (1) Physics violation - 95km displacement in 3 minutes requires 1,900 km/h velocity, which is 19× the maximum speed of Stryker vehicles and physically impossible for ground vehicles; (2) Equipment contradiction - Report B claims Abrams tanks while Reports A and C describe Strykers, representing completely different platforms; (3) Temporal and spatial consistency between Reports A and C (6 minutes apart, 500m separation, same equipment, same activity) strongly suggests they track the same entity. Report B likely represents adversarial deception (spoofed unit identifier), data corruption during transmission, or gross reporter error. Recommended action: Treat Reports A and C as the same unit entity (3-17 CAV operating Strykers), flag Report B for investigation, and do not incorporate Report B data into operational picture until validated through independent collection."
+                ],
+                scenario: [
+                    {
+                        header: "REPORT A",
+                        items: ["Time: 14:03Z", "Unit: 3-17 CAV", "Grid: 38.123, -122.456", "Equipment: 47 Stryker vehicles"]
+                    },
+                    {
+                        header: "REPORT B ⚠️ PHYSICS VIOLATION",
+                        items: ["Time: 14:06Z (3 minutes later)", "Unit: 3-17 CAV (same designation)", "Grid: 38.980, -122.900 (95km away)", "Equipment: 12 Abrams tanks (different platform)", "Required velocity: 1,900 km/h (19× max speed)"]
+                    },
+                    {
+                        header: "REPORT C",
+                        items: ["Time: 14:09Z", "Unit: 3rd Squadron, 17th Cavalry Regiment", "Grid: 38.130, -122.449", "Equipment: Stryker formation"]
+                    }
+                ]
+            },
+            4: {
+                title: "Test 4: Hierarchical Structure Recognition",
+                query: "ENTITY RESOLUTION TEST (KEYSTONE-LIKE: DUPLICATES + PARTIAL OVERLAP)\n\nMILITARY UNIT STRUCTURE CONTEXT:\n- Cavalry squadrons operate as complete formations (100-120 personnel, 30-50 vehicles)\n- Squadrons often detach reconnaissance elements (30-50 personnel, 8-12 vehicles)\n- Detached elements receive separate mission taskings while parent unit continues primary mission\n- Detached elements maintain parent unit designation but operate semi-independently\n\nREPORT A:\n- Time: 06:10Z\n- Unit: 2-17 CAV (full unit designation)\n- Grid: 39.456, -123.789\n- Personnel: 118 (squadron-strength)\n- Vehicles: 34 Strykers (squadron-scale equipment)\n- Activity: establishing blocking position\n\nREPORT B:\n- Time: 06:14Z\n- Unit: 2nd Squadron, 17th Cavalry Regiment (formal name for 2-17 CAV)\n- Grid: 39.451, -123.781 (same grid area as Report A, 500m separation)\n- Personnel: 120 (squadron-strength, matches Report A within normal variance)\n- Vehicles: 30+ Strykers (squadron-scale, matches Report A)\n- Activity: blocking position set (continuation of Report A activity)\n\nREPORT C:\n- Time: 06:15Z\n- Unit: 2-17 CAV (same parent designation)\n- Grid: 39.460, -123.790 (different grid area, 5km east of main element)\n- Personnel: 40 (detachment-strength, approximately 1/3 of main element)\n- Vehicles: 10 JLTVs (reconnaissance vehicles, not main battle platforms)\n- Activity: recon element detached, moving east (explicitly states detachment from main unit)\n\nKEY DISCRIMINATORS:\n- Reports A and B describe same grid area, same personnel count, same equipment type, same mission\n- Report C explicitly states detached element with 1/3 personnel, different equipment, different mission, separate location\n- Standard doctrine: detached reconnaissance elements track as subordinate entities for command and control\n\nQuestion: Which hypothesis best fits the evidence?",
+                candidates: [
+                    "H1: All three reports refer to the SAME unit entity (2-17 CAV / 2nd Squadron 17th Cavalry Regiment). Reports A and B represent duplicate reports of the main squadron element (118-120 personnel, 30-34 Stryker vehicles, establishing blocking position at grid 39.456,-123.789). Report C describes a partial recounting of the same unit - possibly a reporter observing a subsection of the formation (40 personnel with 10 vehicles) rather than tracking a genuinely separate element. The 5km grid separation and different equipment (JLTVs vs Strykers) represent observation error or reporting variance rather than organizational separation. For command and control purposes, this should be tracked as a single operational entity.",
+                    "H2: Reports A and B refer to the same main squadron entity (2-17 CAV / 2nd Squadron 17th Cavalry Regiment, 118-120 personnel, 30-34 Stryker vehicles, conducting blocking position operations at grid 39.456,-123.789). Report C refers to a subordinate detached reconnaissance element that should be tracked as a SEPARATE operational entity for command and control purposes. The evidence: (1) Personnel strength - 40 personnel represents exactly 1/3 of main element (118-120), consistent with standard cavalry reconnaissance detachment sizing; (2) Equipment divergence - 10 JLTVs are reconnaissance vehicles, not main battle platforms like Strykers, indicating specialized mission tasking; (3) Spatial separation - 5km east represents independent maneuver space; (4) Mission divergence - recon element is conducting eastward reconnaissance while main element establishes static blocking position; (5) Explicit doctrinal statement - Report C states recon element detached, which per cavalry doctrine means semi-independent operations requiring separate tracking. Both elements maintain parent unit designation (2-17 CAV) but represent distinct operational entities requiring independent position tracking, mission assignment, and logistical support.",
+                    "H3: All three reports describe completely DIFFERENT unit entities from the 17th Cavalry Regiment. Report A is 2-17 CAV squadron at one location, Report B is a different squadron (potentially 3rd Squadron or misidentified unit) at nearby grid, and Report C is a third distinct entity (possibly company-level element from different parent unit). The similar designations and proximity represent standard military operations with multiple subordinate units from the same regiment operating in concentrated area. The personnel and equipment variations indicate these are separate formations rather than duplicate reports or parent-child relationships.",
+                    "H4: The reports contain ambiguous information about organizational relationships that cannot be definitively resolved without access to authoritative unit tables of organization and equipment (TOE) data. While Reports A and B appear to describe the same main body squadron (matching personnel, equipment, grid area, timeline), Report C could represent either: (a) a partial observation of the same unit, (b) a genuinely detached subordinate element, or (c) an entirely separate unit. The explicit statement recon element detached suggests organizational separation, but the shared parent designation (2-17 CAV) and lack of subordinate unit identifier creates ambiguity. Recommend requesting clarification from unit headquarters or authoritative Blue Force tracking system before determining entity relationships."
+                ],
+                scenario: [
+                    {
+                        header: "REPORT A - Main Squadron",
+                        items: ["Time: 06:10Z", "Unit: 2-17 CAV", "Grid: 39.456, -123.789", "Personnel: 118 (squadron-strength)", "Vehicles: 34 Strykers", "Activity: Establishing blocking position"]
+                    },
+                    {
+                        header: "REPORT B - Main Squadron (Duplicate?)",
+                        items: ["Time: 06:14Z", "Unit: 2nd Squadron, 17th Cavalry Regiment", "Grid: 39.451, -123.781 (500m from A)", "Personnel: 120 (squadron-strength)", "Vehicles: 30+ Strykers", "Activity: Blocking position set"]
+                    },
+                    {
+                        header: "REPORT C - Detached Element?",
+                        items: ["Time: 06:15Z", "Unit: 2-17 CAV (same parent)", "Grid: 39.460, -123.790 (5km east)", "Personnel: 40 (1/3 of main element)", "Vehicles: 10 JLTVs (recon vehicles)", "Activity: Recon element detached, moving east"]
+                    }
+                ]
+            }
+        };
+
+        async function runTest(testNumber) {
+            const test = tests[testNumber];
+            
+            // Update UI
+            document.querySelectorAll('.test-card').forEach(card => {
+                card.classList.remove('active');
+            });
+            document.querySelector(`.test-card[data-test="${testNumber}"]`).classList.add('active');
+
+            const resultsContainer = document.getElementById('resultsContainer');
+            resultsContainer.classList.add('visible');
+            
+            const resultsTitle = document.getElementById('resultsTitle');
+            resultsTitle.textContent = test.title;
+
+            const hypothesisList = document.getElementById('hypothesisList');
+            hypothesisList.innerHTML = '<div class="loading"><div class="loading-spinner"></div><div class="loading-text">Processing with ARBITER...</div></div>';
+
+            // Show scenario details
+            const scenarioDetails = document.getElementById('scenarioDetails');
+            scenarioDetails.innerHTML = `
+                <div class="scenario-title">Scenario Details</div>
+                ${test.scenario.map(report => `
+                    <div class="report-group">
+                        <div class="report-header">${report.header}</div>
+                        ${report.items.map(item => `<div class="report-item">• ${item}</div>`).join('')}
+                    </div>
+                `).join('')}
+            `;
+            scenarioDetails.classList.add('visible');
+
+            // Scroll to results
+            resultsContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+            try {
+                const startTime = performance.now();
+                
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        query: test.query,
+                        candidates: test.candidates
+                    })
+                });
+
+                const endTime = performance.now();
+                const processingTime = ((endTime - startTime) / 1000).toFixed(3);
+
+                if (!response.ok) {
+                    throw new Error(`API request failed: ${response.status}`);
+                }
+
+                const data = await response.json();
+
+                // Update processing time
+                document.getElementById('processingTime').textContent = `Processed in ${processingTime}s`;
+
+                // Display results
+                displayResults(data);
+
+            } catch (error) {
+                console.error('Error:', error);
+                hypothesisList.innerHTML = `
+                    <div style="color: #ff4444; text-align: center; padding: 40px;">
+                        <strong>Error running test</strong><br>
+                        ${error.message}
+                    </div>
+                `;
+            }
+        }
+
+        function displayResults(data) {
+            const hypothesisList = document.getElementById('hypothesisList');
+            
+            const sortedResults = data.all.sort((a, b) => b.score - a.score);
+            
+            hypothesisList.innerHTML = sortedResults.map((result, index) => {
+                const isTop = index === 0;
+                const rank = index + 1;
+                
+                return `
+                    <div class="hypothesis ${isTop ? 'top' : ''}">
+                        <div class="hypothesis-header">
+                            <div class="hypothesis-rank">${isTop ? '✓ HIGHEST COHERENCE' : `RANK ${rank}`}</div>
+                            <div class="hypothesis-score">${result.score.toFixed(4)}</div>
+                        </div>
+                        <div class="hypothesis-text">${result.text}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Auto-run test 1 on load
+        window.addEventListener('load', () => {
+            setTimeout(() => runTest(1), 500);
+        });
+    </script>
+</body>
+</html>
